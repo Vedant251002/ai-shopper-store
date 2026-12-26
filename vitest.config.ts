@@ -6,7 +6,8 @@ export default defineConfig({
   test: {
     environment: "node",
     globalSetup: ["./tests/setup.ts"],
-    env: { DATABASE_URL: "file:./test.db", SESSION_SECRET: "test-secret" },
+    env: { DATABASE_URL: process.env.TEST_DATABASE_URL || "file:./test.db", SESSION_SECRET: "test-secret" },
     fileParallelism: false,
+    testTimeout: 20000,
   },
 });

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const DEV_SECRET = "trailhead-dev-secret-change-me";
+const DEV_SECRET = "fernway-dev-secret-change-me";
 export const SESSION_COOKIE = "tb_session";
 const MAX_AGE_S = 60 * 60 * 24 * 30;
 

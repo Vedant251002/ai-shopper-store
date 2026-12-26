@@ -88,7 +88,7 @@ export function CartView() {
         >
           Go to checkout
         </Link>
-        <p className="text-center text-xs text-slate-500">Try codes WELCOME10, TRAIL5 or FREESHIP.</p>
+        <p className="text-center text-xs text-slate-500">Try codes WELCOME10, SAVE5 or FREESHIP.</p>
       </aside>
     </div>
   );

@@ -116,7 +116,10 @@ export function CheckoutView({ prefill, signedIn }: { prefill: { email?: string;
                     autoComplete={f.autoComplete}
                     placeholder={f.placeholder}
                     value={form[f.name] ?? ""}
-                    onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
+                    onChange={(e) => {
+                      setForm({ ...form, [f.name]: e.target.value });
+                      if (fieldErrors[f.name]) setFieldErrors({ ...fieldErrors, [f.name]: "" });
+                    }}
                     className={`input ${fieldErrors[f.name] ? "!border-rose-400/70" : ""}`}
                   />
                   {fieldErrors[f.name] && <p className="mt-1 text-xs text-rose-300">{fieldErrors[f.name]}</p>}

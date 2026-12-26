@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { CATEGORY_LABELS } from "@/lib/catalog-data";
+import { CATEGORY_LABELS } from "@/lib/catalog-config";
 import { prisma } from "@/lib/db";
 import { shortMoney } from "@/lib/money";
 
@@ -33,7 +33,7 @@ export default async function ProductsAdmin() {
             {products.map((p) => {
               const prices = p.variants.map((v) => v.priceCents);
               const stock = p.variants.reduce((s, v) => s + v.stock, 0);
-              const low = p.variants.filter((v) => v.stock <= 5).length;
+              const low = p.variants.filter((v) => v.stock <= 2).length;
               return (
                 <tr key={p.id} className="border-t border-white/5 hover:bg-white/[0.03]">
                   <td className="px-5 py-3">
@@ -42,7 +42,7 @@ export default async function ProductsAdmin() {
                       <span className="font-medium">{p.name}</span>
                     </Link>
                   </td>
-                  <td className="px-5 py-3 text-slate-400">{CATEGORY_LABELS[p.category]}</td>
+                  <td className="px-5 py-3 text-slate-400">{CATEGORY_LABELS[p.category as keyof typeof CATEGORY_LABELS] ?? p.category}</td>
                   <td className="px-5 py-3">{Math.min(...prices) === Math.max(...prices) ? shortMoney(prices[0]) : `${shortMoney(Math.min(...prices))}–${shortMoney(Math.max(...prices))}`}</td>
                   <td className="px-5 py-3">
                     {stock}

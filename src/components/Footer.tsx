@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CATEGORY_KEYS, CATEGORY_LABELS } from "@/lib/catalog-config";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -7,15 +8,14 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-4 md:px-6">
         <div className="space-y-3">
           <Logo />
-          <p className="text-sm text-slate-400">Insulated bottles and gear for every trail, desk and school run. Lifetime warranty on every bottle.</p>
+          <p className="text-sm text-slate-400">Everyday goods, chosen well: clothing, electronics, home, beauty, sports and toys, with an AI shopper to help you choose.</p>
         </div>
         <div>
           <p className="mb-3 text-sm font-medium">Shop</p>
           <ul className="space-y-2 text-sm text-slate-400">
-            <li><Link className="hover:text-white" href="/shop?category=bottles">Insulated bottles</Link></li>
-            <li><Link className="hover:text-white" href="/shop?category=tumblers">Tumblers & mugs</Link></li>
-            <li><Link className="hover:text-white" href="/shop?category=kids">Kids bottles</Link></li>
-            <li><Link className="hover:text-white" href="/shop?category=accessories">Accessories</Link></li>
+            {CATEGORY_KEYS.map((c) => (
+              <li key={c}><Link className="hover:text-white" href={`/shop?category=${c}`}>{CATEGORY_LABELS[c]}</Link></li>
+            ))}
           </ul>
         </div>
         <div>
@@ -24,6 +24,7 @@ export function Footer() {
             <li><Link className="hover:text-white" href="/assistant">Ask the AI shopper</Link></li>
             <li><Link className="hover:text-white" href="/help#shipping">Shipping</Link></li>
             <li><Link className="hover:text-white" href="/help#returns">Returns & refunds</Link></li>
+            <li><Link className="hover:text-white" href="/help#sizing">Sizing</Link></li>
             <li><Link className="hover:text-white" href="/help#warranty">Warranty</Link></li>
           </ul>
         </div>
@@ -36,7 +37,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-white/5 py-5 text-center text-xs text-slate-500">Trailhead Bottles & Gear is a demo store. No real payments are taken.</p>
+      <p className="border-t border-white/5 py-5 text-center text-xs text-slate-500">Fernway Market is a demo store. No real payments are taken.</p>
     </footer>
   );
 }

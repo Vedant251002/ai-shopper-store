@@ -7,10 +7,12 @@ import { addToCart, readChat, resetChat, useChat, writeChat, type ChatCard, type
 import { formatMoney, shortMoney } from "@/lib/money";
 
 const STARTERS = [
-  "I need something for hiking that keeps water cold all day, under $35",
-  "A leak-proof bottle for my 6 year old",
-  "Compare the Summit and the Ridge",
-  "What's a good gift under $25?",
+  "Noise-cancelling headphones under $100",
+  "A birthday gift for my dad under $50",
+  "Waterproof running shoes in size 9",
+  "Something for a 6 year old",
+  "A non-stick pan that's dishwasher safe",
+  "Vegan moisturizer for sensitive skin",
 ];
 
 function AddButton({ card }: { card: ChatCard }) {
@@ -47,7 +49,7 @@ function ProductCards({ cards, wide }: { cards: ChatCard[]; wide: boolean }) {
                 <span className="shrink-0 text-sm font-semibold text-emerald-300">{shortMoney(c.priceCents)}</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                {c.variantLabel} · <span className="text-amber-300">★</span> {c.rating.toFixed(1)}
+                {c.variantLabel ? `${c.variantLabel} · ` : ""}<span className="text-amber-300">★</span> {c.rating.toFixed(1)}
               </p>
               <p className="text-xs leading-relaxed text-slate-300">{c.reason}</p>
               <div className="flex items-center gap-2 pt-1">
@@ -65,7 +67,8 @@ function ProductCards({ cards, wide }: { cards: ChatCard[]; wide: boolean }) {
 }
 
 function CompareTable({ compare }: { compare: ChatCompare }) {
-  const rows = compare.rows.filter((r) => !["material", "bpa"].includes(r.key));
+  // Long text rows read better on the full comparison page.
+  const rows = compare.rows.filter((r) => !["material", "care", "keyIngredients", "connectivity", "processor", "power", "skills", "warranty", "fit"].includes(r.key)).slice(0, 9);
   return (
     <div className="mt-3 overflow-x-auto rounded-xl border border-white/10">
       <table className="w-full text-xs">
@@ -74,7 +77,7 @@ function CompareTable({ compare }: { compare: ChatCompare }) {
             <th className="px-2.5 py-2 text-left font-medium text-slate-400" />
             {compare.products.map((p) => (
               <th key={p.slug} className="px-2.5 py-2 text-left font-medium text-white">
-                {p.name.split(" ")[0]}
+                {p.name.split(" ").slice(0, 2).join(" ")}
               </th>
             ))}
           </tr>
@@ -235,7 +238,7 @@ export function ChatPanel({ variant = "page", onClose, initial }: { variant?: "p
               Tell me what you need. <span className="glow-text">I&apos;ll find it.</span>
             </p>
             <p className="mx-auto max-w-md text-sm text-slate-400">
-              Describe it in your own words — what it&apos;s for, your budget, who it&apos;s for. I compare specs, prices and stock across the whole store and recommend the best match.
+              Describe it in your own words: what it&apos;s for, who it&apos;s for, your size, colour and budget. I compare specs, prices and stock across clothing, electronics, home, beauty, sports and toys, and recommend the best match.
             </p>
           </div>
         )}
@@ -278,7 +281,7 @@ export function ChatPanel({ variant = "page", onClose, initial }: { variant?: "p
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="e.g. a bottle for the gym under $30"
+            placeholder="e.g. a gift for my mom under $60"
             maxLength={500}
             className="input !py-2.5"
             aria-label="Message the AI shopper"

@@ -1,14 +1,26 @@
+import Link from "next/link";
 import { ChatPanel } from "@/components/ChatPanel";
 
 export const metadata = { title: "AI shopper" };
 
 const ABILITIES = [
-  ["🎯", "Understands plain words", "Budget, activity, who it's for, how long drinks should stay cold or hot."],
-  ["📦", "Only what's in stock", "It never suggests something you can't buy today or that's over your budget."],
-  ["⇄", "Side-by-side comparisons", "Ask it to compare any two or three products."],
-  ["🔁", "Remembers the conversation", "Say “cheaper”, “bigger” or “in pink?” to refine."],
+  ["🎯", "Understands plain words", "Budget, who it's for, what it's for, size, colour and must-have features."],
+  ["🛍", "Every department", "Clothing and shoes, electronics, home and kitchen, beauty, sports and outdoors, kids and toys."],
+  ["📦", "Only what's in stock", "It never suggests something you can't buy today, in your size, or over your budget."],
+  ["⇄", "Side-by-side comparisons", "Ask it to compare any two or three products, on the specs that matter for them."],
+  ["🔁", "Remembers the conversation", "Say “cheaper”, “bigger”, “size 10?” or “in black?” to refine."],
   ["🚚", "Order status", "Give your order number and email to check where it is."],
 ];
+
+const TRY = [
+  "Laptop bag that fits 15 inch",
+  "Gift for a 10 year old under $40",
+  "Sunscreen for the beach",
+  "Air fryer for a family",
+  "Compare Pebble and Sprint",
+];
+
+export const dynamic = "force-dynamic";
 
 export default function AssistantPage({ searchParams }: { searchParams: { q?: string } }) {
   return (
@@ -31,8 +43,18 @@ export default function AssistantPage({ searchParams }: { searchParams: { q?: st
             ))}
           </ul>
         </div>
-        <div className="card p-5 text-xs text-slate-400">
-          Try: <span className="text-slate-200">“where is my order TB-1042”</span> with the demo email <span className="text-slate-200">alex@example.com</span>.
+        <div className="card space-y-2 p-5">
+          <p className="text-xs font-medium uppercase tracking-wider text-emerald-300">More to try</p>
+          <ul className="space-y-1.5">
+            {TRY.map((t) => (
+              <li key={t}>
+                <Link href={`/assistant?q=${encodeURIComponent(t)}`} className="text-sm text-slate-200 hover:text-emerald-200">“{t}” →</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-2 text-xs text-slate-400">
+            Order status: try <span className="text-slate-200">“where is my order FW-1042”</span> with the demo email <span className="text-slate-200">alex@example.com</span>.
+          </p>
         </div>
       </aside>
     </div>

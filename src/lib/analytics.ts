@@ -26,7 +26,7 @@ export async function dashboardData(now = new Date()) {
       select: { quantity: true, unitPriceCents: true, product: { select: { id: true, name: true, category: true } } },
     }),
     prisma.chatSession.findMany({ where: { createdAt: { gte: d30 } }, select: { id: true, _count: { select: { orders: true } } } }),
-    prisma.variant.findMany({ where: { stock: { lte: 5 }, product: { active: true } }, include: { product: { select: { name: true, id: true } } }, orderBy: { stock: "asc" } }),
+    prisma.variant.findMany({ where: { stock: { lte: 2 }, product: { active: true } }, include: { product: { select: { name: true, id: true } } }, orderBy: { stock: "asc" } }),
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 6, select: { id: true, number: true, name: true, totalCents: true, status: true, createdAt: true, chatSessionId: true } }),
   ]);
 

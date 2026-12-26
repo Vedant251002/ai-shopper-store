@@ -14,7 +14,7 @@ export interface DiscountCode {
 
 export const DISCOUNT_CODES: DiscountCode[] = [
   { code: "WELCOME10", label: "10% off your order", kind: "percent", value: 10 },
-  { code: "TRAIL5", label: "$5 off orders over $40", kind: "fixed", value: 500, minSubtotalCents: 4000 },
+  { code: "SAVE5", label: "$5 off orders over $40", kind: "fixed", value: 500, minSubtotalCents: 4000 },
   { code: "FREESHIP", label: "Free shipping on any order", kind: "shipping", value: 0 },
 ];
 

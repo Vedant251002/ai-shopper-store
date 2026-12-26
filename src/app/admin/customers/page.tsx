@@ -1,12 +1,12 @@
-import { prisma } from "@/lib/db";
+import { prisma, textContains } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 
 export const metadata = { title: "Customers" };
 
 export default async function CustomersPage({ searchParams }: { searchParams: { q?: string } }) {
-  const q = searchParams.q?.trim();
+  const q = searchParams.q?.trim().slice(0, 80);
   const customers = await prisma.customer.findMany({
-    where: q ? { OR: [{ name: { contains: q } }, { email: { contains: q.toLowerCase() } }] } : {},
+    where: q ? { OR: [{ name: textContains(q) }, { email: { contains: q.toLowerCase() } }] } : {},
     include: { orders: { select: { totalCents: true, status: true, createdAt: true } } },
   });
   const rows = customers

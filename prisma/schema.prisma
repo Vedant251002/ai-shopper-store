@@ -10,44 +10,40 @@ datasource db {
 // Money is stored in cents (whole numbers) so totals are always exact.
 
 model Product {
-  id             Int       @id @default(autoincrement())
-  slug           String    @unique
-  name           String
-  shortName      String
-  category       String // bottles | tumblers | kids | accessories
-  tagline        String
-  description    String
-  coldHours      Int       @default(0)
-  hotHours       Int       @default(0)
-  weightG        Int       @default(0)
-  material       String
-  dishwasherSafe Boolean   @default(false)
-  bpaFree        Boolean   @default(true)
-  leakProof      Boolean   @default(false)
-  useCases       String    @default("") // comma separated: hiking,gym,office,kids,coffee,travel,cycling,gift
-  ageRange       String?
-  shape          String    @default("bottle")
-  featured       Boolean   @default(false)
-  active         Boolean   @default(true)
-  rating         Float     @default(0)
-  reviewCount    Int       @default(0)
-  createdAt      DateTime  @default(now())
-  variants       Variant[]
-  reviews        Review[]
-  orderItems     OrderItem[]
+  id          Int         @id @default(autoincrement())
+  slug        String      @unique
+  name        String
+  shortName   String
+  category    String // clothing | electronics | home | beauty | sports | kids
+  kind        String      @default("") // e.g. headphones, frying-pan, running-shoes
+  tagline     String
+  description String
+  specs       String      @default("{}") // JSON object of specifications, see src/lib/catalog-config.ts
+  tags        String      @default("") // comma separated uses, audience and occasions: running,office,gift,men,teen
+  ageRange    String? // kids products, e.g. "6–12 years"
+  sizeType    String      @default("") // how sizes are measured: letter, shoe, ml, GB, in ...
+  art         String      @default("") // illustration style for generated images
+  featured    Boolean     @default(false)
+  active      Boolean     @default(true)
+  rating      Float       @default(0)
+  reviewCount Int         @default(0)
+  createdAt   DateTime    @default(now())
+  variants    Variant[]
+  reviews     Review[]
+  orderItems  OrderItem[]
 }
 
 model Variant {
-  id          Int      @id @default(autoincrement())
+  id          Int               @id @default(autoincrement())
   productId   Int
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  sku         String   @unique
-  size        String // label such as "750ml" or "One size"
-  capacityMl  Int?
-  color       String
+  product     Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku         String            @unique
+  size        String // label such as "M", "9", "512 GB", "750 ml" or "One size"
+  sizeValue   Float? // number used to order sizes and answer "bigger" / "smaller"
+  color       String // may be empty for products without colour choices
   colorHex    String
   priceCents  Int
-  stock       Int      @default(0)
+  stock       Int               @default(0)
   image       String
   orderItems  OrderItem[]
   adjustments StockAdjustment[]

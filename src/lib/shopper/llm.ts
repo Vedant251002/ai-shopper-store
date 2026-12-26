@@ -1,7 +1,11 @@
 // Optional: lets an OpenAI-compatible model reword the engine's answer.
 // The model only sees the products the engine already chose, and its text is
 // thrown away if it mentions a price or a product that isn't in that list.
+import { STORE } from "../catalog-config";
 import type { CatalogProduct, ShopperReply } from "./engine";
+
+const PRICE_RE = /\$(\d[\d,]*(?:\.\d{2})?)/g;
+const plain = (s: string) => s.replace(/,/g, "");
 
 export function llmConfigured() {
   return !!process.env.AI_API_KEY;
@@ -16,8 +20,8 @@ export function wordingIsSafe(text: string, reply: ShopperReply, catalog: Catalo
     allowedPrices.add(String(d));
     allowedPrices.add(d.toFixed(2));
   }
-  for (const m of reply.reply.matchAll(/\$(\d+(?:\.\d{2})?)/g)) allowedPrices.add(m[1]);
-  for (const m of text.matchAll(/\$(\d+(?:\.\d{2})?)/g)) if (!allowedPrices.has(m[1])) return false;
+  for (const m of reply.reply.matchAll(PRICE_RE)) allowedPrices.add(plain(m[1]));
+  for (const m of text.matchAll(PRICE_RE)) if (!allowedPrices.has(plain(m[1]))) return false;
   const lower = text.toLowerCase();
   for (const p of catalog) {
     if (allowedIds.has(p.id)) continue;
@@ -44,7 +48,7 @@ export async function polishReply(message: string, reply: ShopperReply, catalog:
           {
             role: "system",
             content:
-              "You are the friendly shopping assistant of Trailhead Bottles & Gear. Rewrite the draft answer in 2-3 warm, natural sentences. Only mention the products and prices listed. Never invent products, prices, discounts or specs. No markdown.",
+              `You are the friendly shopping assistant of ${STORE.name}. Rewrite the draft answer in 2-3 warm, natural sentences. Only mention the products and prices listed. Never invent products, prices, discounts or specs. No markdown.`,
           },
           { role: "user", content: `Customer said: ${message}\n\nProducts chosen:\n${facts || "(none)"}\n\nDraft answer: ${reply.reply}` },
         ],

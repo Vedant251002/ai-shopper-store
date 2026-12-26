@@ -1,31 +1,30 @@
+import { parseSpecs, splitTags } from "./catalog-config";
 import { prisma } from "./db";
 import type { CatalogProduct } from "./shopper/engine";
 
-const include = { variants: { orderBy: [{ capacityMl: "asc" as const }, { id: "asc" as const }] } };
+const include = { variants: { orderBy: [{ sizeValue: "asc" as const }, { id: "asc" as const }] } };
 
-export function toCatalogProduct(p: Awaited<ReturnType<typeof fetchProducts>>[number]): CatalogProduct {
+type ProductRow = Awaited<ReturnType<typeof fetchProducts>>[number];
+
+export function toCatalogProduct(p: ProductRow): CatalogProduct {
   return {
     id: p.id,
     slug: p.slug,
     name: p.name,
     shortName: p.shortName,
     category: p.category,
+    kind: p.kind,
     tagline: p.tagline,
-    coldHours: p.coldHours,
-    hotHours: p.hotHours,
-    weightG: p.weightG,
-    material: p.material,
-    dishwasherSafe: p.dishwasherSafe,
-    bpaFree: p.bpaFree,
-    leakProof: p.leakProof,
-    useCases: p.useCases.split(",").map((s) => s.trim()).filter(Boolean),
+    specs: parseSpecs(p.specs),
+    tags: splitTags(p.tags),
     ageRange: p.ageRange,
+    sizeType: p.sizeType,
     rating: p.rating,
     reviewCount: p.reviewCount,
     variants: p.variants.map((v) => ({
       id: v.id,
       size: v.size,
-      capacityMl: v.capacityMl,
+      sizeValue: v.sizeValue,
       color: v.color,
       colorHex: v.colorHex,
       priceCents: v.priceCents,

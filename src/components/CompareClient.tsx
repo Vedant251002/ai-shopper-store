@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CATEGORY_LABELS } from "@/lib/catalog-config";
 import { addToCart, setCompare, useCompare } from "@/lib/client-store";
 
 /** Keeps the saved compare list in step with the page, or loads it when the URL has none. */
@@ -33,8 +34,10 @@ export function AddVariantButton({ variantId, disabled }: { variantId: number | 
   );
 }
 
-export function CompareAddSelect({ options, current }: { options: { slug: string; name: string }[]; current: string[] }) {
+export function CompareAddSelect({ options, current }: { options: { slug: string; name: string; category?: string }[]; current: string[] }) {
   const router = useRouter();
+  const left = options.filter((o) => !current.includes(o.slug));
+  const groups = [...new Set(left.map((o) => o.category ?? ""))];
   return (
     <select
       className="input"
@@ -43,9 +46,17 @@ export function CompareAddSelect({ options, current }: { options: { slug: string
       onChange={(e) => e.target.value && router.push(`/compare?items=${[...current, e.target.value].slice(-3).join(",")}`)}
     >
       <option value="">+ Add a product…</option>
-      {options.filter((o) => !current.includes(o.slug)).map((o) => (
-        <option key={o.slug} value={o.slug}>{o.name}</option>
-      ))}
+      {groups.length > 1
+        ? groups.map((g) => (
+            <optgroup key={g} label={CATEGORY_LABELS[g as keyof typeof CATEGORY_LABELS] ?? "Products"}>
+              {left.filter((o) => (o.category ?? "") === g).map((o) => (
+                <option key={o.slug} value={o.slug}>{o.name}</option>
+              ))}
+            </optgroup>
+          ))
+        : left.map((o) => (
+            <option key={o.slug} value={o.slug}>{o.name}</option>
+          ))}
     </select>
   );
 }

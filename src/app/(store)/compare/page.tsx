@@ -2,19 +2,26 @@ import Link from "next/link";
 import { AddVariantButton, CompareAddSelect, CompareSync } from "@/components/CompareClient";
 import { ProductImage } from "@/components/ProductImage";
 import { compareProducts, fromPrice } from "@/lib/compare";
+import { CATEGORY_LABELS } from "@/lib/catalog-config";
 import { prisma } from "@/lib/db";
 import { shortMoney } from "@/lib/money";
 
 export const metadata = { title: "Compare" };
+export const dynamic = "force-dynamic";
 
 export default async function ComparePage({ searchParams }: { searchParams: { items?: string } }) {
   const slugs = [...new Set((searchParams.items ?? "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 3);
   const [found, all] = await Promise.all([
-    prisma.product.findMany({ where: { slug: { in: slugs }, active: true }, include: { variants: { orderBy: [{ capacityMl: "asc" }, { priceCents: "asc" }] } } }),
-    prisma.product.findMany({ where: { active: true }, select: { slug: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.product.findMany({ where: { slug: { in: slugs }, active: true }, include: { variants: { orderBy: [{ sizeValue: "asc" }, { priceCents: "asc" }] } } }),
+    prisma.product.findMany({ where: { active: true }, select: { slug: true, name: true, category: true, kind: true }, orderBy: { name: "asc" } }),
   ]);
   const products = slugs.map((s) => found.find((p) => p.slug === s)).filter((p): p is (typeof found)[number] => !!p);
   const rows = products.length ? compareProducts(products) : [];
+  // Products are compared within a category, on that category's own specs.
+  const category = products[0]?.category;
+  const sameKind = products[0]?.kind;
+  const options = (category ? all.filter((o) => o.category === category) : all).sort((a, b) => Number(b.kind === sameKind) - Number(a.kind === sameKind) || a.name.localeCompare(b.name));
+  const mixed = products.some((p) => p.category !== category);
   const without = (slug: string) => products.filter((p) => p.slug !== slug).map((p) => p.slug).join(",");
 
   return (
@@ -23,11 +30,12 @@ export default async function ComparePage({ searchParams }: { searchParams: { it
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Compare products</h1>
-          <p className="text-sm text-slate-400">Side by side, with the best value in each row highlighted.</p>
+          <p className="text-sm text-slate-400">{category ? `Comparing ${CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS]?.toLowerCase() ?? "products"} side by side, on the specs that matter for them. The best value in each row is highlighted.` : "Side by side, with the best value in each row highlighted."}</p>
+          {mixed && <p className="mt-1 text-xs text-amber-200">These products are from different categories, so only the details they share are compared.</p>}
         </div>
         {products.length > 0 && products.length < 3 && (
           <div className="w-72">
-            <CompareAddSelect options={all} current={products.map((p) => p.slug)} />
+            <CompareAddSelect options={options} current={products.map((p) => p.slug)} />
           </div>
         )}
       </div>
@@ -38,7 +46,7 @@ export default async function ComparePage({ searchParams }: { searchParams: { it
           <p className="mt-1 text-sm text-slate-400">Tick “Compare” on up to three products, or ask the AI shopper to compare them for you.</p>
           <div className="mx-auto mt-5 flex max-w-md flex-col gap-3 sm:flex-row">
             <CompareAddSelect options={all} current={[]} />
-            <Link href="/assistant?q=Compare%20the%20Summit%20and%20the%20Ridge" className="btn-primary">✦ Ask the AI shopper</Link>
+            <Link href="/assistant?q=Compare%20the%20Aurora%20Pro%20and%20the%20Aurora%20Lite" className="btn-primary">✦ Ask the AI shopper</Link>
           </div>
         </div>
       ) : (

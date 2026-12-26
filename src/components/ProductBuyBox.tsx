@@ -16,9 +16,10 @@ export interface BuyVariant {
   image: string;
 }
 
-export function ProductBuyBox({ slug, name, variants, children }: { slug: string; name: string; variants: BuyVariant[]; children?: React.ReactNode }) {
+export function ProductBuyBox({ slug, name, variants, sizeLabel = "Size", children }: { slug: string; name: string; variants: BuyVariant[]; sizeLabel?: string; children?: React.ReactNode }) {
   const sizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
   const colors = useMemo(() => [...new Map(variants.map((v) => [v.color, v])).values()], [variants]);
+  const showColors = colors.length > 1 || (colors.length === 1 && !!colors[0].color);
   const firstInStock = variants.find((v) => v.stock > 0) ?? variants[0];
   const [size, setSize] = useState(firstInStock.size);
   const [color, setColor] = useState(firstInStock.color);
@@ -30,7 +31,7 @@ export function ProductBuyBox({ slug, name, variants, children }: { slug: string
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div className="card overflow-hidden">
-        <img key={v.image} src={v.image} alt={`${name} in ${v.color}`} className="aspect-square w-full animate-rise object-cover" />
+        <img key={v.image} src={v.image} alt={v.color ? `${name} in ${v.color}` : name} className="aspect-square w-full animate-rise object-cover" />
       </div>
       <div className="space-y-6">
         {children}
@@ -47,7 +48,7 @@ export function ProductBuyBox({ slug, name, variants, children }: { slug: string
 
         {sizes.length > 1 || sizes[0] !== "One size" ? (
           <div>
-            <p className="label">Size</p>
+            <p className="label">{sizeLabel}</p>
             <div className="flex flex-wrap gap-2">
               {sizes.map((s) => {
                 const any = variants.some((x) => x.size === s && x.stock > 0);
@@ -65,6 +66,7 @@ export function ProductBuyBox({ slug, name, variants, children }: { slug: string
           </div>
         ) : null}
 
+        {showColors && (
         <div>
           <p className="label">
             Colour: <span className="text-slate-200">{color}</span>
@@ -88,6 +90,7 @@ export function ProductBuyBox({ slug, name, variants, children }: { slug: string
             })}
           </div>
         </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-xl border border-white/15">

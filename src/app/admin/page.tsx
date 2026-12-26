@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { StatusPill } from "@/components/StatusPill";
 import { dashboardData } from "@/lib/analytics";
-import { CATEGORY_LABELS } from "@/lib/catalog-data";
+import { CATEGORY_LABELS } from "@/lib/catalog-config";
 import { formatMoney, shortMoney } from "@/lib/money";
 
 export const metadata = { title: "Dashboard" };
@@ -23,7 +23,7 @@ function Kpi({ label, value, sub, accent }: { label: string; value: string; sub?
   );
 }
 
-const DONUT = ["#34d399", "#22d3ee", "#a78bfa", "#fbbf24"];
+const DONUT = ["#34d399", "#22d3ee", "#a78bfa", "#fbbf24", "#f472b6", "#fb923c"];
 
 export default async function Dashboard() {
   const d = await dashboardData();
@@ -40,7 +40,7 @@ export default async function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Good to see you 👋</h1>
-          <p className="text-sm text-slate-400">Here&apos;s how Trailhead is doing. Figures exclude cancelled orders.</p>
+          <p className="text-sm text-slate-400">Here&apos;s how Fernway Market is doing across every department. Figures exclude cancelled orders.</p>
         </div>
         <Link href="/admin/orders" className="btn-outline">View all orders →</Link>
       </div>
@@ -158,7 +158,7 @@ export default async function Dashboard() {
               {d.byCategory.map((c, i) => (
                 <li key={c.category} className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: DONUT[i % DONUT.length] }} />
-                  <span className="flex-1 text-slate-300">{CATEGORY_LABELS[c.category] ?? c.category}</span>
+                  <span className="flex-1 text-slate-300">{CATEGORY_LABELS[c.category as keyof typeof CATEGORY_LABELS] ?? c.category}</span>
                   <span className="text-slate-400">{Math.round((c.revenue / catTotal) * 100)}%</span>
                 </li>
               ))}
@@ -169,7 +169,7 @@ export default async function Dashboard() {
         <section className="card p-5 lg:col-span-2 xl:col-span-1">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Low stock</h2>
-            <span className="pill bg-amber-500/15 text-amber-200">{d.lowStock.length} items</span>
+            <span className="pill bg-amber-500/15 text-amber-200">{d.lowStock.length} sizes &amp; colours</span>
           </div>
           {d.lowStock.length === 0 ? (
             <p className="text-sm text-slate-400">Everything is well stocked.</p>
@@ -179,7 +179,7 @@ export default async function Dashboard() {
                 <li key={v.id} className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-3 py-2">
                   <Link href={`/admin/products/${v.product.id}`} className="min-w-0 hover:text-emerald-200">
                     <span className="block truncate">{v.product.name}</span>
-                    <span className="block text-[11px] text-slate-500">{v.size} · {v.color}</span>
+                    <span className="block text-[11px] text-slate-500">{[v.size, v.color].filter(Boolean).join(" · ")}</span>
                   </Link>
                   <span className={`pill shrink-0 ${v.stock === 0 ? "bg-rose-500/15 text-rose-200" : "bg-amber-500/15 text-amber-200"}`}>{v.stock === 0 ? "Sold out" : `${v.stock} left`}</span>
                 </li>

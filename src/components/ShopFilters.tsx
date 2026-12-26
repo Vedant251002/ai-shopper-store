@@ -1,14 +1,22 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CATEGORY_LABELS } from "@/lib/catalog-data";
+import { CATEGORY_KEYS, CATEGORY_LABELS } from "@/lib/catalog-config";
 
 const COLORS: [string, string][] = [
-  ["black", "#1f2933"], ["white", "#e8eef2"], ["green", "#5cbf6a"], ["blue", "#2f6fb0"], ["pink", "#f58fb7"],
-  ["orange", "#f0803c"], ["grey", "#8b95a1"], ["purple", "#a99bd8"], ["yellow", "#f4c542"], ["red", "#c2334d"],
+  ["black", "#1f2933"], ["white", "#e8eef2"], ["grey", "#8b95a1"], ["beige", "#d9ccb4"], ["brown", "#7a5236"], ["green", "#5cbf6a"],
+  ["blue", "#2f6fb0"], ["purple", "#a99bd8"], ["pink", "#f58fb7"], ["red", "#c2334d"], ["orange", "#f0803c"], ["yellow", "#f4c542"],
 ];
 
-export function ShopFilters() {
+export interface FilterGroup {
+  key: string;
+  label: string;
+  options?: [string, string][];
+  toggle?: boolean;
+}
+
+/** Filters change with the category: sizes for clothing, battery life for electronics, age for toys. */
+export function ShopFilters({ priceBuckets, groups }: { priceBuckets: [string, string][]; groups: FilterGroup[] }) {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -20,6 +28,13 @@ export function ShopFilters() {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
+    router.push(`${path}?${next.toString()}`, { scroll: false });
+  }
+  function setCategory(value: string | null) {
+    // Category-specific filters don't carry over to another category.
+    const next = new URLSearchParams();
+    for (const k of ["q", "sort", "instock", "color"]) if (params.get(k)) next.set(k, params.get(k)!);
+    if (value) next.set("category", value);
     router.push(`${path}?${next.toString()}`, { scroll: false });
   }
   const active = (k: string, v: string) => params.get(k) === v;
@@ -34,33 +49,44 @@ export function ShopFilters() {
         }}
       >
         <label className="label" htmlFor="q">Search</label>
-        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bottles, mugs…" className="input" />
+        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…" className="input" maxLength={80} />
       </form>
       <div>
         <p className="label">Category</p>
         <div className="flex flex-col gap-1">
-          <button className={btn(!params.get("category"))} onClick={() => set("category", null)}>All products</button>
-          {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
-            <button key={k} className={btn(active("category", k))} onClick={() => set("category", k)}>{label}</button>
+          <button className={btn(!params.get("category"))} onClick={() => setCategory(null)}>All products</button>
+          {CATEGORY_KEYS.map((k) => (
+            <button key={k} className={btn(active("category", k))} onClick={() => setCategory(k)}>{CATEGORY_LABELS[k]}</button>
           ))}
         </div>
       </div>
       <div>
         <p className="label">Price</p>
         <div className="flex flex-wrap gap-1.5">
-          {[["0-20", "Under $20"], ["20-30", "$20–$30"], ["30-40", "$30–$40"], ["40-999", "$40+"]].map(([v, label]) => (
+          {priceBuckets.map(([v, label]) => (
             <button key={v} className={btn(active("price", v))} onClick={() => set("price", active("price", v) ? null : v)}>{label}</button>
           ))}
         </div>
       </div>
-      <div>
-        <p className="label">Capacity</p>
-        <div className="flex flex-wrap gap-1.5">
-          {[["350", "350ml"], ["500", "500ml"], ["750", "750ml"], ["1000", "1L"]].map(([v, label]) => (
-            <button key={v} className={btn(active("capacity", v))} onClick={() => set("capacity", active("capacity", v) ? null : v)}>{label}</button>
-          ))}
+      {groups.map((g) => (
+        <div key={`${g.key}-${g.label}`}>
+          {g.toggle ? (
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input type="checkbox" className="accent-emerald-400" checked={active(g.key, "1")} onChange={(e) => set(g.key, e.target.checked ? "1" : null)} />
+              {g.label}
+            </label>
+          ) : (
+            <>
+              <p className="label">{g.label}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {g.options!.map(([v, label]) => (
+                  <button key={v} className={btn(active(g.key, v))} onClick={() => set(g.key, active(g.key, v) ? null : v)}>{label}</button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-      </div>
+      ))}
       <div>
         <p className="label">Colour</p>
         <div className="flex flex-wrap gap-2">
@@ -81,8 +107,8 @@ export function ShopFilters() {
         <input type="checkbox" className="accent-emerald-400" checked={active("instock", "1")} onChange={(e) => set("instock", e.target.checked ? "1" : null)} />
         In stock only
       </label>
-      {params.toString() && (
-        <button className="btn-outline w-full" onClick={() => router.push(path)}>Clear all filters</button>
+      {[...params.keys()].some((k) => k !== "category") && (
+        <button className="btn-outline w-full" onClick={() => router.push(params.get("category") ? `${path}?category=${params.get("category")}` : path, { scroll: false })}>Clear filters</button>
       )}
     </div>
   );
@@ -107,7 +133,6 @@ export function SortSelect() {
       <option value="price-asc">Price: low to high</option>
       <option value="price-desc">Price: high to low</option>
       <option value="rating">Top rated</option>
-      <option value="cold">Longest cold</option>
       <option value="new">Newest</option>
     </select>
   );

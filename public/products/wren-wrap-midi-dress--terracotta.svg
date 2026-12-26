@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#583021" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#c46a4a" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#c46a4a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#6c3a29"/>
+      <stop offset="22%" stop-color="#b05f43"/>
+      <stop offset="38%" stop-color="#d38f77"/>
+      <stop offset="55%" stop-color="#c46a4a"/>
+      <stop offset="100%" stop-color="#623525"/>
+    </linearGradient>
+    <linearGradient id="bodyV" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#d18b72"/>
+      <stop offset="60%" stop-color="#c46a4a"/>
+      <stop offset="100%" stop-color="#6c3a29"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#141922"/>
+      <stop offset="35%" stop-color="#4b5566"/>
+      <stop offset="60%" stop-color="#2a3140"/>
+      <stop offset="100%" stop-color="#0f131a"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#6b7684"/>
+      <stop offset="40%" stop-color="#e5ebf1"/>
+      <stop offset="100%" stop-color="#7d8896"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#cfe8f3" stop-opacity="0.18"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#cfe8f3" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0e7490"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#894a34"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="290" r="230" fill="url(#glow)"/>
+  <ellipse cx="300" cy="540" rx="170" ry="16" fill="#000" opacity="0.55"/><path d="M262 118 L338 118 L350 206 Q336 232 344 252 L446 506 Q300 540 154 506 L256 252 Q264 232 250 206 Z" fill="url(#body)"/>
+    <path d="M262 118 L276 96 M338 118 L324 96" stroke="#894a34" stroke-width="6" stroke-linecap="round"/>
+    <path d="M250 206 Q300 226 350 206 L344 252 Q300 268 256 252 Z" fill="#935038"/>
+    <path d="M330 250 Q352 300 336 330" fill="none" stroke="#7f4530" stroke-width="5" stroke-linecap="round"/>
+    <path d="M300 270 L300 520 M260 300 L210 500 M340 300 L390 500" stroke="#894a34" stroke-width="2" opacity="0.5"/></svg>

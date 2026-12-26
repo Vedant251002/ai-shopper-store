@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { StatusPill } from "@/components/StatusPill";
-import { prisma } from "@/lib/db";
+import { prisma, textContains } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 
 export const metadata = { title: "Orders" };
@@ -10,11 +10,11 @@ const PAGE = 25;
 
 export default async function OrdersPage({ searchParams }: { searchParams: { status?: string; q?: string; page?: string } }) {
   const status = TABS.includes(searchParams.status ?? "") && searchParams.status !== "All" ? searchParams.status : undefined;
-  const q = searchParams.q?.trim();
+  const q = searchParams.q?.trim().slice(0, 80);
   const page = Math.max(1, Number(searchParams.page) || 1);
   const where: Prisma.OrderWhereInput = {
     ...(status ? { status } : {}),
-    ...(q ? { OR: [{ number: { contains: q.toUpperCase() } }, { email: { contains: q.toLowerCase() } }, { name: { contains: q } }] } : {}),
+    ...(q ? { OR: [{ number: { contains: q.toUpperCase() } }, { email: { contains: q.toLowerCase() } }, { name: textContains(q) }] } : {}),
   };
   const [orders, total, counts] = await Promise.all([
     prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, take: PAGE, skip: (page - 1) * PAGE, include: { _count: { select: { items: true } } } }),

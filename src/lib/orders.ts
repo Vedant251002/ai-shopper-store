@@ -1,6 +1,7 @@
 // Cart quotes, checkout, order status changes and order lookup.
 // Prices always come from the database, never from the browser.
 import { z } from "zod";
+import { STORE } from "./catalog-config";
 import { prisma } from "./db";
 import { computeTotals, type Totals } from "./pricing";
 import { getPaymentProvider } from "./payments";
@@ -41,6 +42,10 @@ export function allowedNextStatuses(status: string): OrderStatus[] {
 }
 
 export class CheckoutError extends Error {}
+
+// Generous transaction limits so a remote database (e.g. Neon waking from
+// idle) doesn't time out mid-order.
+const TX = { maxWait: 10000, timeout: 20000 };
 
 export interface QuoteLine {
   variantId: number;
@@ -167,8 +172,8 @@ export async function createOrder(input: CreateOrderInput) {
         events: { create: { status: "Pending", note: "Order placed" } },
       },
     });
-    return tx.order.update({ where: { id: created.id }, data: { number: `TB-${1000 + created.id}` } });
-  });
+    return tx.order.update({ where: { id: created.id }, data: { number: `${STORE.orderPrefix}-${1000 + created.id}` } });
+  }, TX);
 
   const payment = await getPaymentProvider().charge({ amountCents: order.totalCents, currency: "usd", orderNumber: order.number, email: order.email });
   if (!payment.ok) {
@@ -204,12 +209,12 @@ export async function updateOrderStatus(orderId: number, next: OrderStatus, note
     }
     await tx.orderEvent.create({ data: { orderId, status: next, note: note || null } });
     return tx.order.findUniqueOrThrow({ where: { id: orderId } });
-  });
+  }, TX);
 }
 
 export function normalizeOrderNumber(raw: string) {
-  const m = raw.trim().match(/^(?:tb)?[\s-#]*(\d{3,7})$/i);
-  return m ? `TB-${m[1]}` : null;
+  const m = raw.trim().match(new RegExp(`^(?:${STORE.orderPrefix})?[\\s\\-#]*(\\d{3,7})$`, "i"));
+  return m ? `${STORE.orderPrefix}-${m[1]}` : null;
 }
 
 /** Order status for a customer. Needs the order number AND the email used on it. */

@@ -1,4 +1,7 @@
-// Side-by-side comparison used by the compare page and the AI shopper.
+// Side-by-side comparison used by the compare page and the AI shopper. The
+// rows come from the products' own category specifications, so a laptop is
+// compared on screen, memory and battery, and a pan on non-stick and induction.
+import { CATEGORY_SPECS, formatSpec, isCategory, parseSpecs, SPECS, type Specs } from "./catalog-config";
 import { shortMoney } from "./money";
 
 export interface ComparableProduct {
@@ -6,16 +9,12 @@ export interface ComparableProduct {
   slug: string;
   name: string;
   shortName: string;
-  coldHours: number;
-  hotHours: number;
-  weightG: number;
-  material: string;
-  dishwasherSafe: boolean;
-  bpaFree: boolean;
-  leakProof: boolean;
+  category: string;
+  specs: Specs | string;
+  sizeType?: string;
   rating: number;
   reviewCount: number;
-  variants: { capacityMl: number | null; priceCents: number; stock: number }[];
+  variants: { size: string; sizeValue?: number | null; priceCents: number; stock: number }[];
 }
 
 export interface CompareRow {
@@ -30,22 +29,44 @@ type Better = "higher" | "lower" | "true" | null;
 
 function bestIndex(nums: number[], better: Better): number | null {
   if (!better || nums.length < 2) return null;
-  const target = better === "lower" ? Math.min(...nums) : Math.max(...nums);
-  const winners = nums.filter((n) => n === target).length;
-  if (winners !== 1) return null;
+  const valid = nums.filter((n) => Number.isFinite(n));
+  if (valid.length < 2) return null;
+  const target = better === "lower" ? Math.min(...valid) : Math.max(...valid);
+  if (nums.filter((n) => n === target).length !== 1) return null;
   return nums.indexOf(target);
 }
 
-export function fromPrice(p: ComparableProduct) {
+export function fromPrice(p: { variants: { priceCents: number; stock: number }[] }) {
   const inStock = p.variants.filter((v) => v.stock > 0);
   const pool = inStock.length ? inStock : p.variants;
   return Math.min(...pool.map((v) => v.priceCents));
 }
 
 export function sizesLabel(p: ComparableProduct) {
-  const caps = [...new Set(p.variants.map((v) => v.capacityMl).filter((c): c is number => !!c))].sort((a, b) => a - b);
-  if (!caps.length) return "—";
-  return caps.map((c) => (c >= 1000 ? `${c / 1000}L` : `${c}ml`)).join(" / ");
+  const sizes = [...new Set(p.variants.map((v) => v.size))].filter((s) => s !== "One size");
+  if (!sizes.length) return "One size";
+  if (sizes.length > 4) return `${sizes[0]} – ${sizes[sizes.length - 1]}`;
+  return sizes.join(" / ");
+}
+
+function specsOf(p: ComparableProduct): Specs {
+  return typeof p.specs === "string" ? parseSpecs(p.specs) : p.specs;
+}
+
+/** Spec keys to compare: the first product's category order, then any others they share. */
+function compareKeys(products: ComparableProduct[]) {
+  const specs = products.map(specsOf);
+  const order: string[] = [];
+  for (const p of products) {
+    if (isCategory(p.category)) for (const k of CATEGORY_SPECS[p.category]) if (!order.includes(k)) order.push(k);
+  }
+  const sameCategory = products.every((p) => p.category === products[0].category);
+  // Within one category, show a row if any product has the spec. Across
+  // categories, only rows that at least two products have make sense.
+  return order.filter((k) => {
+    const n = specs.filter((s) => s[k] !== undefined && s[k] !== "").length;
+    return sameCategory ? n >= 1 : n >= 2;
+  });
 }
 
 export function compareProducts(products: ComparableProduct[]): CompareRow[] {
@@ -55,29 +76,30 @@ export function compareProducts(products: ComparableProduct[]): CompareRow[] {
 
   const prices = products.map(fromPrice);
   add("price", "Price from", prices.map(shortMoney), prices, "lower");
-  const maxCaps = products.map((p) => Math.max(0, ...p.variants.map((v) => v.capacityMl ?? 0)));
-  add("capacity", "Sizes", products.map(sizesLabel), maxCaps, "higher");
-  // Price per litre of the largest size: the clearest "best value" figure.
-  const perLitre = products.map((p) => {
-    const sized = p.variants.filter((v) => v.capacityMl);
-    if (!sized.length) return Infinity;
-    return Math.min(...sized.map((v) => (v.priceCents / (v.capacityMl as number)) * 1000));
-  });
-  if (perLitre.some((n) => Number.isFinite(n))) {
+  if (products.some((p) => p.variants.some((v) => v.size !== "One size"))) add("sizes", "Sizes", products.map(sizesLabel), null, null);
+
+  // Price per litre is the clearest "best value" figure for drinkware.
+  if (products.every((p) => p.sizeType === "ml" && p.category === "sports")) {
+    const perLitre = products.map((p) => Math.min(...p.variants.filter((v) => v.sizeValue).map((v) => (v.priceCents / (v.sizeValue as number)) * 1000)));
     add("value", "Price per litre", perLitre.map((n) => (Number.isFinite(n) ? shortMoney(Math.round(n / 100) * 100) : "—")), perLitre, "lower");
   }
-  const cold = products.map((p) => p.coldHours);
-  add("cold", "Keeps cold", cold.map((h) => (h ? `${h} hours` : "—")), cold, "higher");
-  const hot = products.map((p) => p.hotHours);
-  add("hot", "Keeps hot", hot.map((h) => (h ? `${h} hours` : "Not for hot drinks")), hot, "higher");
-  const weight = products.map((p) => p.weightG);
-  add("weight", "Weight", weight.map((w) => `${w} g`), weight, "lower");
-  add("leak", "Leak-proof", products.map((p) => (p.leakProof ? "Yes" : "No")), products.map((p) => (p.leakProof ? 1 : 0)), "true");
-  add("dishwasher", "Dishwasher safe", products.map((p) => (p.dishwasherSafe ? "Yes" : "Hand wash")), products.map((p) => (p.dishwasherSafe ? 1 : 0)), "true");
-  add("bpa", "BPA free", products.map((p) => (p.bpaFree ? "Yes" : "No")), null, null);
-  add("material", "Material", products.map((p) => p.material), null, null);
+
+  const specs = products.map(specsOf);
+  for (const key of compareKeys(products)) {
+    const def = SPECS[key];
+    if (!def) continue;
+    const values = specs.map((s) => formatSpec(key, s[key]));
+    if (def.type === "number") {
+      const nums = specs.map((s) => (typeof s[key] === "number" ? (s[key] as number) : def.better === "lower" ? Infinity : -Infinity));
+      add(key, def.label, values, nums, def.better ?? null);
+    } else if (def.type === "bool") {
+      // Yes/no rows only highlight when exactly one product has the feature.
+      add(key, def.label, values, specs.map((s) => (s[key] === true ? 1 : 0)), "true");
+    } else {
+      add(key, def.label, values, null, null);
+    }
+  }
   const ratings = products.map((p) => p.rating);
   add("rating", "Rating", products.map((p) => `${p.rating.toFixed(1)} ★ (${p.reviewCount})`), ratings, "higher");
-  // Yes/no rows only highlight when exactly one product has the feature.
   return rows;
 }

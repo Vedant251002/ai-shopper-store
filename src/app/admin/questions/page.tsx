@@ -79,7 +79,7 @@ export default async function QuestionsPage() {
               {missed.map((g) => (
                 <li key={g.text} className="flex items-center gap-3 rounded-lg bg-amber-400/[0.05] px-3 py-2 ring-1 ring-amber-400/10">
                   <span className="flex-1">“{g.text}”</span>
-                  <span className="text-[11px] text-slate-500">{g.intent === "no_match" ? "nothing in stock fits" : "not understood"}</span>
+                  <span className="text-[11px] text-slate-500">{g.intent === "no_match" ? "nothing in stock fits" : /\b(sell|carry|stock|have)\b/i.test(g.text) ? "not in our range" : "not understood"}</span>
                   <span className="pill bg-amber-500/15 text-amber-200">{g.count}×</span>
                 </li>
               ))}
