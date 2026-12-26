@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#385a51" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7cc8b5" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#7cc8b5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#446e64"/>
+      <stop offset="22%" stop-color="#70b4a3"/>
+      <stop offset="38%" stop-color="#a1d7ca"/>
+      <stop offset="55%" stop-color="#7cc8b5"/>
+      <stop offset="100%" stop-color="#3e645b"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#141922"/>
+      <stop offset="35%" stop-color="#4b5566"/>
+      <stop offset="60%" stop-color="#2a3140"/>
+      <stop offset="100%" stop-color="#0f131a"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#6b7684"/>
+      <stop offset="40%" stop-color="#e5ebf1"/>
+      <stop offset="100%" stop-color="#7d8896"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="290" r="230" fill="url(#glow)"/>
+  <ellipse cx="300" cy="538" rx="150" ry="16" fill="#000" opacity="0.55"/><rect x="170" y="140" width="22" height="330" rx="11" fill="url(#steel)" transform="rotate(-18 181 305)"/>
+      <rect x="150" y="96" width="62" height="120" rx="24" fill="#7cc8b5" transform="rotate(-18 181 156)"/>
+      <rect x="152" y="104" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="117" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="130" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="143" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="156" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="169" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="182" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/><rect x="152" y="195" width="58" height="4" fill="#fff" opacity="0.25" transform="rotate(-18 181 156)"/>
+      <rect x="280" y="120" width="12" height="360" rx="6" fill="url(#steel)"/>
+      <rect x="276" y="110" width="20" height="70" rx="8" fill="#63a091"/>
+      <circle cx="380" cy="380" r="26" fill="#f1f5f9"/><circle cx="380" cy="380" r="18" fill="#a3d9cb" opacity="0.6"/><circle cx="430" cy="420" r="26" fill="#f1f5f9"/><circle cx="430" cy="420" r="18" fill="#a3d9cb" opacity="0.6"/><circle cx="380" cy="460" r="26" fill="#f1f5f9"/><circle cx="380" cy="460" r="18" fill="#a3d9cb" opacity="0.6"/></svg>

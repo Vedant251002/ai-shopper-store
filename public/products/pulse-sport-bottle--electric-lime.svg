@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#496718" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#5a7f1d"/>
+      <stop offset="22%" stop-color="#93cf30"/>
+      <stop offset="38%" stop-color="#bded6e"/>
+      <stop offset="55%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="#52731b"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#141922"/>
+      <stop offset="35%" stop-color="#4b5566"/>
+      <stop offset="60%" stop-color="#2a3140"/>
+      <stop offset="100%" stop-color="#0f131a"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#6b7684"/>
+      <stop offset="40%" stop-color="#e5ebf1"/>
+      <stop offset="100%" stop-color="#7d8896"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="290" r="230" fill="url(#glow)"/>
+  <ellipse cx="300" cy="538" rx="150" ry="16" fill="#000" opacity="0.55"/><path d="M245 175 L355 175 C355 205 372 215 372 245 L372 492 Q372 528 336 528 L264 528 Q228 528 228 492 L228 245 C228 215 245 205 245 175 Z" fill="url(#body)"/>
+  <rect x="262.56" y="255" width="16" height="223" rx="8" fill="url(#shine)" opacity="0.7"/>
+  <g opacity="0.85" transform="translate(300 381.5) scale(1)">
+    <path d="M-26 12 L-8 -14 L2 -2 L10 -12 L28 12 Z" fill="none" stroke="#496718" stroke-width="4" stroke-linejoin="round"/>
+    <text x="0" y="36" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#496718" text-anchor="middle">TRAILHEAD</text>
+  </g>
+      <rect x="244" y="118" width="112" height="62" rx="14" fill="url(#cap)"/>
+      <path d="M282 118 L282 92 Q300 74 318 92 L318 118 Z" fill="url(#cap)"/>
+      <rect x="292" y="70" width="16" height="26" rx="6" fill="#4b5566"/>
+      <path d="M356 132 Q392 132 392 160 Q392 176 372 178" fill="none" stroke="#2a3140" stroke-width="10" stroke-linecap="round"/></svg>
